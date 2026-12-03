@@ -41,6 +41,8 @@ To run live, copy `.env.example` to `.env` and add `ANTHROPIC_API_KEY`. Any prov
 
 ## The steps
 
+**Want a guide?** Open the repo in Claude Code, Codex, Cursor or any coding agent and say *"walk me through the workshop"*. It gives you one step at a time, waits while you run it, then points out what to notice. In Claude Code you can also type `/workshop-guide`. The steps it follows are in `.claude/skills/workshop-guide/SKILL.md`.
+
 | Block | With make | Without make | What you do |
 |---|---|---|---|
 | 1 | `make setup` | `uv sync` then `uv run evals check-setup` | Install and check what you can run |
