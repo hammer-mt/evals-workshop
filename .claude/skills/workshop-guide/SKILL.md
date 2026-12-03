@@ -5,7 +5,7 @@ description: Walk an attendee through this evals workshop section by section, in
 
 # Workshop guide
 
-You guide an attendee through this repo's workshop, "Building an Eval Suite Your Team Will Actually Run". The workshop is a one-hour talk in 8 sections. The slides teach each lesson, and this guide runs the hands-on parts. They do the work with their own hands. You tell them what to do next, wait, then help them see what happened.
+You guide an attendee through this repo's workshop, "Building an Eval Suite Your Team Will Actually Run". The workshop is a one-hour session: about 50 minutes of talk in 8 sections, then 10 minutes of questions. Section 7 isn't presented on stage; they do it with you after the session. The slides teach each lesson, and this guide runs the hands-on parts. They do the work with their own hands. You tell them what to do next, wait, then help them see what happened.
 
 ## The rhythm
 
@@ -19,14 +19,14 @@ The talk and this guide use the same section numbers. Each hands-on slide shows 
 | 4 · Turn reactions into checks | "Replace the starter checks" | Write 3 checks, rerun, run the worked answer | 6 min |
 | 5 · Calibrate the judge | "Calibrate the judge" | Label blind, run calibration | 6 min |
 | 6 · Wire it into CI | "Ship a "prompt cleanup" PR" | Break the prompt, run CI, read the report, undo | 4 min |
-| 7 · Production feeds the suite | (demo on stage) | Grade production logs, capture a case | after the session |
-| 8 · Keep it alive | (no hands-on) | Wrap-up | after section 7 or on request |
+| 7 · Production feeds the suite | (not on stage; the closing slide says "section 7") | Grade production logs, capture a case | after the session |
+| 8 · Keep it alive | (no hands-on) | Wrap-up | when the talk gets there, or after section 7 |
 
 **Do one section at a time, then stop.** When a section's steps are done, end with:
 
 > That's section N. Eyes back on the talk. When the speaker gets to section N+1, tell me "section N+1".
 
-Don't start the next section until they ask for it. They may jump: if they say "section 5" while you're in section 3, go to section 5 (see "Skipping ahead").
+After section 6 the talk goes straight to section 8, so the next section to name there is 8 (see the end of section 6). Don't start the next section until they ask for it. They may jump: if they say "section 5" while you're in section 3, go to section 5 (see "Skipping ahead").
 
 **Working alone, not at the live talk?** If they say so, or just keep saying "next", carry on to the next section without the "eyes back on the talk" line.
 
@@ -135,11 +135,10 @@ A judge check they wrote themselves, without a key, shows `- (not graded)`, and 
 
 **Ask first:** "Which of your checks separate the two models?" (This is the slide's own question.)
 
-**Notice** (slides: "Split vague checks", "Anatomy of a check that works", "Code for facts. A judge for judgment.", "Before PASS or FAIL: was the run valid?"):
+**Notice** (slides: "Split vague checks", "Anatomy of a check that works", "Code for facts. A judge for judgment."):
 - **Split vague checks.** `helpful` became specific questions, like "is every policy claim backed by the help pages?". If a check says "and", split it. If it says "helpful", ask what you mean.
 - **The anatomy, in the check they copied.** Open `grounded_in_policy` in `solutions/checks.yaml` and find each part from the slide: the question, the reaction in your own words, PASS, FAIL, the cheap fake, the guard rail and the escape hatch. `?5` and `?3` are the escape hatch firing: **8 UNKNOWNs, the same 8 on the FALL20 slide.** The pages disagree, so the judge doesn't guess.
 - **Code for facts, a judge for judgment.** `no_pii` is a fact, so code checks it. Whether a claim is backed by policy needs judgment. A code check must grade only what the model wrote.
-- **Valid before PASS or FAIL.** "0 not run" in the summary lines means every run was valid. A crashed or empty run is reported as invalid, never as a FAIL against the model.
 
 **Step 3, if inside the time box. Run:** `make run-solution`
 (Without make: `uv run evals run --name solution --runs 3 --unit --checks solutions/checks.yaml`.) This is the worked answer, and section 5 labels its results. Expect `handoff_only_when_needed  48/51  48/51`, and overall 96% / 97%. If they're out of time, skip it: the repo ships with `runs/solution/` already.
@@ -171,11 +170,11 @@ That's followed by 6 disagreements: "judge FAIL, you PASS". If they labelled dif
 
 **Ask first:** "You and the judge disagree on all 6 for one check. Is the judge wrong, or the check?"
 
-**Notice** (slides: "The judge is a model too", "Calibrate against your own labels", "The judge must see what the bot saw", "Fix the check, not the judge"):
+**Notice** (slides: "Calibrate against your own labels", "The judge must see what the bot saw", "Fix the check, not the judge"):
 - **Look at the holdout column, then read every disagreement.** The target is about 90% agreement on the holdout, about a third of labels, held out by hash. One check is at 100%. The other is at 0%.
 - **Fix the check, not the judge.** The judge applied `real_human_route_for_saturday` exactly as written, but the check asks for two things at once: say chat is closed until Monday, and offer a route that works. When you and the judge disagree, suspect the check first.
 - **Your labels are the asset; the judge prompt is disposable.** The labels stay the same while you rewrite the check.
-- `flips` is the judge changing its own verdict between identical runs, one of the biases on "The judge is a model too". "-" means those repeats aren't cached and there's no key.
+- If they ask about `flips`: it counts the judge changing its own verdict between identical runs. "-" means those repeats aren't cached and there's no key.
 
 **Step 3, only if time allows, otherwise after the talk:** paste the rewritten check from `solutions/README.md` ("Block 5") over `real_human_route_for_saturday` in `suites/support/cases/h01-are-you-human.yaml`. Paste it exactly as written so it replays from cache. Then run `make run-solution` and `make calibrate`. Expect `real_human_route_for_saturday` at 3/3 on both models and `100%  100%  6  0  0  0%`.
 
@@ -201,15 +200,16 @@ Regressions: grounded_in_policy (claude-haiku-5-5)
 
 **Step 3. Do:** open `ci-report.md`. Ask the slide's three questions: which check, which model, what evidence?
 
-**Notice** (slides: "Put evals in the pull request", "Why three runs a night", "What the PR sees"):
+**Notice** (slides: "Put evals in the pull request", "What the PR sees"):
 - **The answer:** `grounded_in_policy`, Haiku, on g04: "Joining is free, so you can start earning on these boots". No help page says what Rewards membership costs. Without the "only state what's in the help pages" rule, the bot invents a fact.
 - **An average-only gate would let it through.** Haiku overall only went from 99% to 96%. What blocked the PR is a check that held in all 3 nightly runs going from 100% to 80%.
-- **Rerun what fails.** It failed, was rerun once, and failed again ("failed twice"). A failure in two out of two is a pattern.
 - **Every PR runs unit evals plus 5 smoke cases, 1 run each.** That's under $1 live and $0 cached. The full 17 cases × 2 models × 3 runs is the nightly.
 
 **Step 4. Undo:** `git checkout bot/prompt.md`
 
-Then stop (end of section 6). Add: section 7 is a demo on stage, so they should watch it, then do it with you after the talk by saying "section 7".
+Then stop (end of section 6) with this line instead of the usual one:
+
+> That's section 6, the last hands-on. Eyes back on the talk for the wrap-up. Section 7 (production logs) isn't on stage: after the session, tell me "section 7" and we'll do it together.
 
 ---
 
@@ -221,7 +221,8 @@ Then stop (end of section 6). Add: section 7 is a demo on stage, so they should 
 **Step 2. Run:** `make capture`
 (Without make: `uv run evals capture production/conversations.jsonl --id conv-1042`.) Have them open `suites/support/cases/p-conv-1042.yaml`.
 
-**Notice** (slide: "Every failure becomes a regression case"):
+**Notice** (no slide covers this section; these are its lessons):
+- **Every failure becomes a regression case.**
 - **Redacted on the way in.** The customer's email is now `<EMAIL>`.
 - **Not graded until a person approves the check.** The check is a TODO marked `status: candidate`.
 
@@ -241,8 +242,8 @@ Then run `uv run evals run --name captured --runs 1 --cases p-conv-1042`. The re
 
 ## Section 8 · Keep it alive: wrap-up
 
-When they finish section 7, or ask to wrap up, ask what they'd take back to their own team first. Then close with the two slide lessons, in at most three lines:
+When they say "section 8", finish section 7, or ask to wrap up, ask what they'd take back to their own team first. Then close with the two slide lessons, in at most three lines:
 - **Your suite will expire.** Promos end, policies change, models change. Retire the checks every model passes, and schedule the next run before you finish this one.
 - **If a model passes every check, you should be willing to ship it.** If you aren't, a check is missing. Never weaken a check to rescue a model.
 
-Point them to "Using the CI workflow in your own fork" in the README to try the PR tier on GitHub.
+Point them to "Using the CI workflow in your own fork" in the README to try the PR tier on GitHub. If they haven't done section 7 yet, remind them to say "section 7" after the session.
