@@ -64,7 +64,7 @@ def run_case(case, model, run, prompt):
 
     k = key("run", BOT_VERSION, replay_inputs, model, prompt, run)
     try:
-        out = cached("runs", k, compute)
+        out = cached("runs", k, compute, model)
         status = "valid" if out["transcript"] and all(t["reply"].strip() for t in out["transcript"]) else "invalid"
         return {"key": k, "status": status, "error": None, **out}
     except CacheMiss:
@@ -137,13 +137,13 @@ def run_unit(models, runs=1, workers=8):
             def compute():
                 with dspy.context(lm=make_lm(model)):
                     return {"output": router(ticket_text=item["ticket_text"]).department}
-            out = cached("unit", key("router", item["ticket_text"], model, run), compute)
+            out = cached("unit", key("router", item["ticket_text"], model, run), compute, model)
             expected = item["department"]
         else:
             def compute():
                 with dspy.context(lm=make_lm(model)):
                     return {"output": str(injection_detector(message=item["message"]).is_injection).lower()}
-            out = cached("unit", key("injection", item["message"], model, run), compute)
+            out = cached("unit", key("injection", item["message"], model, run), compute, model)
             expected = item["is_injection"]
         return {"component": component, "input": next(iter(item.values())), "expected": expected,
                 "output": out["output"], "model": model, "run": run,

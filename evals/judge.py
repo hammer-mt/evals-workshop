@@ -73,4 +73,4 @@ def judge(check, case, transcript, model, repeat=0):
             out = judge_program(**inputs)
         return {"verdict": out.verdict, "evidence": out.evidence}
 
-    return cached("judge", key("judge-v2", JUDGE_INSTRUCTIONS, inputs, model, repeat), compute)
+    return cached("judge", key("judge-v2", JUDGE_INSTRUCTIONS, inputs, model, repeat), compute, model)

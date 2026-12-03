@@ -156,6 +156,30 @@ def test_cache_miss_offline(stubbed, tmp_path):
         core.run_suite(["never-cached"], case_ids=["g06-price-match"], judge_model="j")
 
 
+KEYS = ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY")
+
+
+def test_another_providers_key_does_not_make_anthropic_live(monkeypatch, tmp_path):
+    """An attendee with only OPENROUTER_API_KEY exported: an uncached Anthropic call is a CacheMiss
+    (so the step degrades to 'not graded'), not a live call that dies with an auth error."""
+    for k in KEYS:
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.delenv("EVALS_OFFLINE", raising=False)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "x")
+    monkeypatch.setattr(cache, "CACHE_DIR", tmp_path)
+    assert cache.offline("anthropic/claude-opus-5-5")
+    assert not cache.offline("openrouter/anthropic/claude-opus-5-5")
+    assert cache.offline("openai/gpt-5")
+    with pytest.raises(cache.CacheMiss, match="anthropic/claude-opus-5-5"):
+        cache.cached("judge", "k", lambda: pytest.fail("made a live call"), "anthropic/claude-opus-5-5")
+
+
+def test_unchecked_provider_is_tried(monkeypatch):
+    """Providers outside PROVIDER_KEYS (Ollama, Gemini...) aren't second-guessed: the call reports its own error."""
+    monkeypatch.delenv("EVALS_OFFLINE", raising=False)
+    assert not cache.offline("ollama/llama3")
+
+
 def test_capture_redacts_and_creates_candidate(monkeypatch, tmp_path):
     (tmp_path / "cases").mkdir()
     monkeypatch.setattr("evals.production.SUITE", tmp_path)

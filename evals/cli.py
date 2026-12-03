@@ -39,11 +39,16 @@ def cmd_check_setup(a):
     print(f"dspy {dspy.__version__}")
     n = len(glob.glob(str(cache.CACHE_DIR / "*" / "*.json")))
     print(f"{n} cached results in cache/")
-    if cache.offline():
-        print("No API key found: running OFFLINE. Every step replays from cache/. "
+    configured = [*DEFAULT_MODELS, DEFAULT_JUDGE]
+    live = [m for m in configured if not cache.offline(m)]
+    if not live:
+        print("No API key for the configured models: running OFFLINE. Every step replays from cache/. "
               "Judge checks you write yourself show as 'not graded' until you add a key.")
-    else:
+    elif len(live) == len(configured):
         print(f"API key found: live runs enabled. Models: {', '.join(DEFAULT_MODELS)}. Judge: {DEFAULT_JUDGE}.")
+    else:
+        print(f"Live runs enabled for: {', '.join(live)}. "
+              f"Replay-only (no key set): {', '.join(m for m in configured if m not in live)}.")
     print("Setup OK.")
 
 
