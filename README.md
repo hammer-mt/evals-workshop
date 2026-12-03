@@ -41,13 +41,13 @@ To run live, copy `.env.example` to `.env` and add `ANTHROPIC_API_KEY`. Any prov
 
 ## The steps
 
-**Want a guide?** Open the repo in Claude Code, Codex, Cursor or any coding agent and say *"walk me through the workshop"*. It gives you one step at a time, waits while you run it, then points out what to notice. In Claude Code you can also type `/workshop-guide`. The steps it follows are in `.claude/skills/workshop-guide/SKILL.md`.
+**Want a guide?** Open the repo in Claude Code, Codex, Cursor or any coding agent and say *"start the workshop"*. It follows the talk's sections: one step at a time, waiting while you run each one, then pointing out what to notice. It stops at the end of each section. When a slide says *Tell your agent: section N*, say "section N". On your own, just say "next". In Claude Code you can also type `/workshop-guide`. The steps are in `.claude/skills/workshop-guide/SKILL.md`.
 
 | Block | With make | Without make | What you do |
 |---|---|---|---|
 | 1 | `make setup` | `uv sync` then `uv run evals check-setup` | Install and check what you can run |
 | 2 | `make run` | `uv run evals run --name workshop --runs 3 --unit` | Replay 17 cases on two models and open `runs/workshop/index.html` |
-| 2-3 | (read) | (read) | Read h01 and g02 in the viewer and write 3-5 reactions in `notes.md` |
+| 2-3 | (read) | (read) | Read h01 and g02 in the viewer and write 2-5 reactions in `notes.md` |
 | 4 | edit `suites/support/checks.yaml`, `make run` | same edit, then the Block 2 command | Write 1 code check and copy 2 judge checks from `solutions/checks.yaml` (with a key, write your own) |
 | 4 | `make run-solution` | `uv run evals run --name solution --runs 3 --unit --checks solutions/checks.yaml` | The worked answer |
 | 5 | viewer → Label mode, then `make calibrate` | `uv run evals calibrate solution --labels "labels/*.jsonl" --repeat 2` | Label the h01 verdicts blind, then measure the judge against you (see `solutions/README.md`) |
